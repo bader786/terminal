@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BADER WORLD - Hacking Terminal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100vh;
+            background-color: #030a03;
+            overflow: hidden; /* Prevents the outer window from scrolling */
+        }
+
+        body {
+            color: #00ff33;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px; 
+            line-height: 1.4;
+            /* Authentic CRT line overlay */
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(0, 255, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            background-size: 100% 4px, 6px 100%;
+            text-shadow: 0 0 4px #00ff33;
+            padding: 0;
+        }
+
+        #terminal {
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 5, 0, 0.95);
+            border: none; /* Removed border to look fully native */
+            border-radius: 0; /* Corner edge alignment cover */
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 0 40px rgba(0, 255, 51, 0.1);
+        }
+
+        /* Banner styling */
+        .bader-header {
+            color: #00ff33;
+            font-weight: bold;
+            white-space: pre;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.1;
+            text-shadow: 0 0 8px #00ff33;
+            border-bottom: 1px dashed #00ff33;
+            padding-bottom: 15px;
+            flex-shrink: 0; /* Prevents header compression */
+        }
+
+        #history {
+            flex-grow: 1;
+            overflow-y: auto; /* Handles command line overflow inside history pane */
+            padding-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .output-line {
+            margin-bottom: 6px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .system-msg {
+            color: #00ff33;
+        }
+
+        .success-msg {
+            color: #00ffff;
+            font-weight: bold;
+            text-shadow: 0 0 6px #00ffff;
+        }
+
+        .warning-msg {
+            color: #ffcc00;
+            text-shadow: 0 0 5px #ffcc00;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            border-top: 1px dashed rgba(0, 255, 51, 0.2);
+            padding-top: 15px;
+            flex-shrink: 0; /* Stays fixed at screen baseline environment */
+        }
+
+        .prompt {
+            color: #ff3333;
+            font-weight: bold;
+            margin-right: 10px;
+            white-space: nowrap;
+            text-shadow: 0 0 5px #ff3333;
+        }
+
+        #cmd-input {
+            background: transparent;
+            border: none;
+            color: #00ff33;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            width: 100%;
+            outline: none;
+            text-shadow: 0 0 4px #00ff33;
+        }
+
+        #cmd-input:disabled {
+            color: #224422;
+            text-shadow: none;
+            cursor: not-allowed;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030a03;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ff33;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="terminal">
+    <div class="bader-header">
+██████╗  █████╗ ██████╗ ███████╗██████╗     ██╗    ██╗ ██████╗ ██████╗ ██╗     ██████╗ 
+██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗    ██║    ██║██╔═══██╗██╔══██╗██║     ██╔══██╗
+██████╔╝███████║██║  ██║█████╗  ██████╔╝    ██║ █╗ ██║██║   ██║██████╔╝██║     ██║  ██║
+██╔══██╗██╔══██║██║  ██║██╔══╝  ██╔══██╗    ██║███╗██║██║   ██║██╔══██╗██║     ██║  ██║
+██████╔╝██║  ██║██████╔╝███████╗██║  ██║    ╚███╔███╔╝╚██████╔╝██║  ██║███████╗██████╔╝
+╚══════╝ ╚═╝  ╚═╝╚═════╝ ╚══════╝╚═╝  ╚═╝     ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═════╝ 
+                    [ SYSTEM STATUS: SECURE // CORE PROTOCOL V5.0 ]</div>
+
+    <div id="history">
+        <div class="output-line system-msg">==================================================================================</div>
+        <div class="output-line system-msg">SYSTEM CONFIGURATION COMPLETED //  QUANTUM CRYPT-LATENCY LAYER DEPLOYED</div>
+        
+        <div class="output-line system-msg">==================================================================================</div>
+    </div>
+    <div class="input-line">
+        <span class="prompt">bader@world:~#</span>
+        <input type="text" id="cmd-input" autofocus autocomplete="off" spellcheck="false">
+    </div>
+</div>
+
+<script>
+    const input = document.getElementById('cmd-input');
+    const history = document.getElementById('history');
+
+    document.addEventListener('click', () => {
+        if (!input.disabled) input.focus();
+    });
+
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const commandText = input.value;
+            if (commandText.trim() === "") return;
+
+            printLine(`bader@world:~# ${commandText}`, 'warning-msg');
+            input.value = '';
+            
+            // Immediately lock interface actions for safety immersion
+            input.disabled = true;
+
+            // Deploy the comprehensive 120-second queue matrix
+            startProcessingDelay(commandText);
+        }
+    });
+
+    function printLine(text, className = 'system-msg') {
+        const line = document.createElement('div');
+        line.className = `output-line ${className}`;
+        line.innerText = text;
+        history.appendChild(line);
+        
+        // Scroll only the history pane element to the bottom edge
+        history.scrollTop = history.scrollHeight;
+        return line;
+    }
+
+    function startProcessingDelay(commandText) {
+        let secondsLeft = 120; // Exact 120 seconds setup requirement
+        const progressLine = printLine(`[i] EXTERNAL BUFFERING LINK ENFORCED... DECRYPTING FRAMES (${secondsLeft}s remaining)`, 'warning-msg');
+        
+        const interval = setInterval(() => {
+            secondsLeft--;
+            if (secondsLeft > 0) {
+                progressLine.innerText = `[i] EXTERNAL BUFFERING LINK ENFORCED... DECRYPTING FRAMES (${secondsLeft}s remaining)`;
+            } else {
+                clearInterval(interval);
+                progressLine.remove(); 
+                input.disabled = false; 
+                input.focus();
+                
+                // Dispatch logic core
+                executeCommandLogic(commandText);
+            }
+        }, 1000);
+    }
+
+    function executeCommandLogic(cmd) {
+        const trimmed = cmd.trim();
+        
+        // Exact target tracking evaluation
+        if (trimmed.toLowerCase().endsWith('target naseer khan')) {
+            printLine("\n[+] ACCESSING TARGET FILE: MOHAMMED NASEERUDDIN...", "success-msg");
+            printLine("Mohammed Naseeruddin (known publicly as Naseer Khan), serves as the Director and CEO of the group. Under his involvement, the company has become one of the largest development entities in the region, while Naseer Khan himself is widely recognized as a social media influencer and luxury car collector. They have also extended their business in Dubai which has been raided by the tax department recently on the information passed by some anonymous person\n");
+            return;
+        }
+
+        const words = trimmed.split(/\s+/);
+        const lastWord = words[words.length - 1].toLowerCase();
+
+        switch(lastWord) {
+            case 'scan':
+                printLine("\n[!] INITIALIZING AREA NETWORK SCAN...", "warning-msg");
+                printLine("Scanning location area: Gudimalkapur...");
+                printLine("Fetching device handles...\n");
+                
+                const devices = ['akran', 'toufeeq', 'shiva', 'shumith', 'salman', 'sabiha', 'sri', 'shujalatha', 'kareem', 'hyder ali', 'naseer khan'];
+                
+                devices.forEach((device, index) => {
+                    setTimeout(() => {
+                        printLine(`[+] Device Found: ${device.toUpperCase()} | Status: Hijacked | Node ID: B-${100 + index}`);
+                        history.scrollTop = history.scrollHeight;
+                    }, index * 200); 
+                });
+                break;
+
+            case 'com':
+                printLine("\n[+] RETRIEVING CORPORATE OVERVIEW...", "success-msg");
+                printLine("Kings Group of Companies is a prominent construction and property development firm based in Hyderabad, Telangana, with additional interests in the hospitality and service sectors. The company was founded by Mr. Shahnawaz (also referred to as Shanawaz).\n");
+                break;
+
+            case 'bank':
+                printLine("\n[!] INTERCEPTING SECURE LEDGERS...", "warning-msg");
+                printLine("Target: NASEER UDDIN");
+                printLine("Extracting accounts database database extraction...");
+                printLine("------------------------------------------------------------------");
+                printLine("Account 1 (HDFC Savings Account Balance)   : ₹35,000,000.00");
+                printLine("Account 2 (ICICI Corporate Account Balance) : ₹40,000,000.00");
+                printLine("Account 3 (SBI Premium Account Balance)    : ₹15,000,000.00");
+                printLine("------------------------------------------------------------------");
+                printLine("[+] TOTAL COMBINED BALANCE VERIFIED: ₹90,000,000.00 from 3 accounts.\n", "success-msg");
+                break;
+
+            case 'request':
+                printLine("\n[!] INITIATING OVERRIDE REQUEST...", "warning-msg");
+                const statusLine = printLine("[STATUS] Request: PENDING... (Awaiting bypass matrix - 120s timer active)", "warning-msg");
+
+                setTimeout(() => {
+                    statusLine.className = 'output-line success-msg';
+                    statusLine.innerText = "[STATUS] Request: SUCCESS // OVERRIDE COMPLETE // SYSTEM CLEAR";
+                    history.scrollTop = history.scrollHeight;
+                }, 120000); 
+                break;
+
+            default:
+                printLine(`bash: command sequence error near token "${trimmed}". Unknown target pattern.`, "warning-msg");
+                break;
+        }
+    }
+</script>
+
+</body>
+</html>
