@@ -144,7 +144,6 @@
     <div id="history">
         <div class="output-line system-msg">==================================================================================</div>
         <div class="output-line system-msg">SYSTEM CONFIGURATION COMPLETED //  QUANTUM CRYPT-LATENCY LAYER DEPLOYED</div>
-        
         <div class="output-line system-msg">==================================================================================</div>
     </div>
     <div class="input-line">
@@ -221,7 +220,32 @@
         const words = trimmed.split(/\s+/);
         const lastWord = words[words.length - 1].toLowerCase();
 
-        switch(lastWord) {
+       switch(lastWord) {
+            case 'ip':
+                printLine("\n[+] RESOLVING NETWORK IDENTITY...", "success-msg");
+                printLine("Target IP Matrix: 192.1.12.8080 (Port Link Established)\n");
+                break;
+
+            case 'wifi':
+                printLine("\n[+] SCANNING LOCAL WIRELESS NETWORKS...", "success-msg");
+                printLine("Access Point Identified: DIR-***\n");
+                break;
+
+            case 'phone':
+                printLine("\n[+] DETECTING HARDWARE SIGNATURES...", "success-msg");
+                printLine("Device Type: Xiaomi 15 5g\n");
+                break;
+
+            case 'location':
+                printLine("\n[!] INITIATING TRIANGULATION PROTOCOL...", "warning-msg");
+                printLine("Targeting cellular arrays within 5kms towers...\n");
+                break;
+
+            case 'getit':
+                printLine("\n[+] EXPORTING GEOLOCATION COORDINATES...", "success-msg");
+                printLine("Link Generated: https://maps.app.goo.gl/bXLaxnd8gLdxoKFN6?g_st=ac\n");
+                break;
+
             case 'scan':
                 printLine("\n[!] INITIALIZING AREA NETWORK SCAN...", "warning-msg");
                 printLine("Scanning location area: Gudimalkapur...");
